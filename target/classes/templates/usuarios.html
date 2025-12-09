@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registrar Usuario</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+<style>
+body {
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh; 
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.container {
+    background: white;
+    padding: 40px;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.2);
+    width: 100%;
+    max-width: 400px; /* mantiene tamaño máximo */
+    text-align: center;
+}
+
+h1 {
+    color: #ff5fa2;
+}
+
+
+.input-container {
+    position: relative;
+    width: 90%;
+    margin: 10px auto;
+}
+
+.input-container i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #ff9aa2;
+}
+
+.input-container input {
+    width: 100%;
+    padding: 12px 12px 12px 40px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+
+button, .volver {
+    background: linear-gradient(to right, #ff9aa2, #ffb7b2);
+    color: white;
+    font-size: 16px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+button:hover, .volver:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(255, 154, 162, 0.4);
+}
+
+button:active, .volver:active {
+    transform: scale(0.95);
+}
+
+/* --- Responsividad --- */
+@media (max-width: 480px) {
+    .container {
+        padding: 25px;
+        border-radius: 20px;
+    }
+    h1 {
+        font-size: 22px;
+    }
+    button, .volver {
+        width: 100%; 
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1> Registrar Usuario</h1>
+
+<form id="registroForm">
+    <div class="input-container">
+        <i class='bx bxs-user'></i>
+        <input type="text" id="nombre" placeholder="Nombre de usuario" required>
+    </div>
+    <div class="input-container">
+        <i class='bx bxs-lock-open-alt'></i>
+        <input type="password" id="contrasena" placeholder="Contraseña" required>
+    </div>
+    <button type="submit">Registrar</button>
+</form>
+
+<button class="volver" onclick="location.href='/menu'"> Volver al Menú</button>
+</div>
+
+
+
+<script>
+document.getElementById("registroForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const data = {
+        nombre: document.getElementById("nombre").value,
+        contrasena: document.getElementById("contrasena").value
+    };
+
+    fetch('/dulces/usuarios/registrar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(res => {
+        if(res.ok) return res.json();
+        else throw new Error("Error al registrar usuario");
+    })
+    .then(response => {
+        alert("✅ Usuario registrado correctamente: " + response.nombre);
+        location.href = "/menu";
+    })
+    .catch(error => {
+        console.error(error);
+        alert("❌ Error al registrar usuario. Verifica que el nombre no exista.");
+    });
+});
+</script>
+
+</body>
+</html>

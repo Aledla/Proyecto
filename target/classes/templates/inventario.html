@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Inventario Dulcería</title>
+<style>
+/* Fuente más profesional */
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+    margin: 0;
+    color: #333;
+}
+
+/* Contenedor con sombra */
+.container {
+    max-width: 950px;
+    margin: 50px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+/* Título con tipografía elegante */
+h1 {
+    color: #ff5fa2;
+    font-size: 2.2em;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+/* Contenedor de tabla responsivo */
+#tablaContainer {
+    width: 100%;
+    overflow-x: auto; /* Scroll horizontal en móviles */
+}
+
+/* Tabla estilizada */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    min-width: 600px; /* Mantiene proporciones en pantallas grandes */
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: center;
+    font-size: 0.95em;
+}
+
+th {
+    background-color: #ff9ad5;
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+tr:nth-child(even) {
+    background-color: #fdfdfd;
+}
+
+tr:hover {
+    background-color: #ffe6f0;
+    transition: background-color 0.3s ease;
+}
+
+/* Botón más profesional */
+.button {
+    margin-top: 25px;
+    background-color: #ff4f9a;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+
+.button:hover {
+    background-color: #e60073;
+    transform: translateY(-2px);
+}
+
+/* Media Queries para móviles */
+@media (max-width: 768px) {
+    .container {
+        margin: 20px;
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 1.8em;
+    }
+
+    th, td {
+        padding: 10px;
+        font-size: 0.9em;
+    }
+
+    .button {
+        width: 100%;
+        padding: 12px;
+        font-size: 1em;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 1.5em;
+    }
+
+    th, td {
+        padding: 8px;
+        font-size: 0.85em;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1> Inventario de Dulces</h1>
+
+    <div id="tablaContainer">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Marca</th>
+                    <th>Precio Unitario</th>
+                    <th>Existencia Inicial</th>
+                    <th>Cantidad Vendida</th>
+                    <th>Existencia Actual</th>
+                </tr>
+            </thead>
+            <tbody id="tabla">
+                <!-- Se llenará automáticamente con JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <button class="button" onclick="location.href='/menu'"> Regresar al Menú</button>
+</div>
+<script>
+// Función para cargar los dulces desde tu API
+function cargarDulces(callback) {
+    fetch('/dulces/registrodulces/listar') // Endpoint que ya debe enviar: existenciaInicial, cantidadVendida, cantidad
+        .then(response => response.json())
+        .then(data => {
+            callback(data); // ahora los datos ya vienen completos
+        })
+        .catch(error => console.error('Error al cargar los datos:', error));
+}
+
+// Función para llenar la tabla
+function verTabla() {
+    cargarDulces(data => {
+        const tabla = document.getElementById("tabla");
+        tabla.innerHTML = ""; // limpia la tabla
+
+        data.forEach(d => {
+            tabla.innerHTML += `
+            <tr>
+                <td>${d.idDulce}</td>
+                <td>${d.nombreDulce}</td>
+                <td>${d.marca}</td>
+                <td>${parseFloat(d.precioUnitario).toFixed(2)}</td>
+                <td>${d.existenciaInicial}</td>
+                <td>${d.cantidadVendida}</td>
+                <td>${d.cantidad}</td>
+            </tr>`;
+        });
+    });
+}
+
+// Llamamos automáticamente al cargar la página
+window.onload = verTabla;
+</script>
+
+</body>
+</html>

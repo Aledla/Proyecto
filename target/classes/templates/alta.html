@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alta Dulces</title>
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+<style>
+
+body {
+    font-family: "Poppins", Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+    margin: 0;
+    padding: 30px;
+    color: #333;
+}
+
+
+h1, h2, h3 {
+    color: #ff5fa2;
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+
+.container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 18px;
+    max-width: 900px;
+    margin: auto;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    transition: box-shadow 0.3s ease;
+}
+.container:hover {
+    box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+}
+
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+
+.input-group {
+    display: flex;
+    align-items: center;
+    border: 1.8px solid #ffb3d9;
+    border-radius: 12px;
+    padding: 8px 12px;
+    background: #fff;
+    width: 220px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.input-group:hover {
+    border-color: #ff5fa2;
+    box-shadow: 0 0 8px rgba(255,95,162,0.3);
+}
+.input-group i {
+    color: #ff5fa2;
+    font-size: 20px;
+    margin-right: 8px;
+}
+.input-group input {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-size: 14px;
+    padding: 8px 0;
+}
+
+
+button {
+    background: linear-gradient(135deg, #ff9ad5, #7ddfff);
+    border: none;
+    border-radius: 20px;
+    padding: 10px 28px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+button:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+th {
+    background-color: #ff5fa2;
+    color: white;
+    padding: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+td, th {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+tr:nth-child(even) {
+    background-color: #fff8fb;
+}
+tr:hover {
+    background-color: #ffe6f5;
+    transition: background-color 0.3s ease;
+}
+
+
+#regresarMenu {
+    display: block;
+    margin: 25px auto 0 auto;
+    background: #ffc2e5;
+    color: #5c0034;
+    font-weight: 600;
+}
+#regresarMenu:hover {
+    background: #ff9ad5;
+    color: white;
+}
+
+
+@media (max-width: 768px) {
+    body {
+        padding: 15px;
+    }
+    .container {
+        padding: 20px;
+    }
+    form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .input-group {
+        width: 100%;
+    }
+    button {
+        width: 100%;
+    }
+    table {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    h2, h3 {
+        font-size: 18px;
+    }
+    .input-group i {
+        font-size: 18px;
+    }
+    .input-group input {
+        font-size: 13px;
+    }
+    th, td {
+        padding: 8px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Registrar Dulce</h2>
+
+    <form id="formAlta">
+        <div class="input-group">
+            <i class='bx bxs-cookie'></i>
+            <input type="text" id="nombre" placeholder="Nombre" required>
+        </div>
+        <div class="input-group">
+            <i class='bx bxs-purchase-tag'></i>
+            <input type="text" id="marca" placeholder="Marca" required>
+        </div>
+        <div class="input-group">
+            <i class='bx bxs-dollar-circle'></i>
+            <input type="number" id="precio" placeholder="Precio" required step="any">
+        </div>
+        <div class="input-group">
+            <i class='bx bxs-plus-circle'></i>
+            <input type="number" id="cantidad" placeholder="Cantidad" required>
+        </div>
+        <button type="submit">Guardar</button>
+    </form>
+
+    <h3>Dulces Existentes</h3>
+    <button onclick="listar()">Ver tabla</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Marca</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+            </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+    </table>
+
+    <button id="regresarMenu">⬅ Regresar al menú</button>
+</div>
+<script>
+document.getElementById("formAlta").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    // Obtenemos los valores de los inputs
+    const nombreDulce = document.getElementById("nombre").value;
+    const marca = document.getElementById("marca").value;
+    const precioUnitario = parseFloat(document.getElementById("precio").value);
+    const cantidad = parseInt(document.getElementById("cantidad").value);
+
+    // Enviamos al backend con los nombres correctos de la entidad Dulces
+    fetch("http://localhost:8080/dulces/registrodulces/registrar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            nombreDulce: nombreDulce,
+            marca: marca,
+            precioUnitario: precioUnitario,
+            cantidad: cantidad
+        })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error("Error al registrar dulce");
+        return response.json();
+    })
+    .then(() => {
+        listar(); // Actualizamos la tabla
+        document.getElementById("formAlta").reset(); // Limpiamos formulario
+        alert("Dulce registrado correctamente 🍬");
+    })
+    .catch(error => alert(error));
+});
+
+// Función para listar los dulces existentes
+function listar() {
+    fetch("http://localhost:8080/dulces/registrodulces/listar")
+        .then(r => r.json())
+        .then(data => {
+            const tabla = document.getElementById("tabla");
+            tabla.innerHTML = "";
+            data.forEach(d => {
+                tabla.innerHTML += `
+                <tr>
+                    <td>${d.idDulce}</td>
+                    <td>${d.nombreDulce}</td>
+                    <td>${d.marca}</td>
+                    <td>${d.precioUnitario}</td>
+                    <td>${d.cantidad}</td>
+                </tr>`;
+            });
+        })
+        .catch(error => console.error("Error al listar dulces:", error));
+}
+
+// Botón para regresar al menú
+document.getElementById("regresarMenu").addEventListener("click", function(){
+    window.location.href = "/menu";
+});
+
+// Cargar lista al iniciar la página
+listar();
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- clave para responsividad -->
+<title>Buscar Dulce</title>
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+<style>
+body {
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+    padding: 30px;
+    margin: 0;
+}
+
+h2 {
+    color: #ff5fa2;
+    text-align: center;
+}
+
+.container {
+    background: #fff;
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 900px;
+    margin: auto;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Contenedor para inputs y botones */
+.controls {
+    display: flex;
+    flex-wrap: wrap; /* permite que se acomoden en varias filas */
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Input con ícono */
+.input-icon {
+    position: relative;
+    flex: 1 1 220px; /* se ajusta sin romper proporciones */
+    max-width: 300px;
+}
+
+.input-icon i {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #ff5fa2;
+}
+
+.input-icon input {
+    width: 100%;
+    padding: 8px 8px 8px 35px;
+    border-radius: 12px;
+    border: 2px solid #ffb3d9;
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* Botones principales */
+button {
+    background: linear-gradient(135deg, #ff9ad5, #7ddfff);
+    border: none;
+    border-radius: 20px;
+    padding: 10px 20px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    flex: 1 1 120px;
+    max-width: 200px;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* Tablas */
+table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+    overflow-x: auto;
+}
+
+th {
+    background-color: #ffb3d9;
+    color: white;
+    padding: 8px;
+}
+
+td, th {
+    padding: 8px;
+    text-align: center;
+}
+
+tr:nth-child(even) {
+    background-color: #fff0f7;
+}
+
+/* Botón Regresar */
+a {
+    display: inline-block;
+    margin-top: 20px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #ff9ad5, #7ddfff);
+    padding: 10px 20px;
+    border-radius: 15px;
+    color: white;
+    font-weight: bold;
+    transition: transform 0.2s ease;
+}
+
+a:hover {
+    transform: scale(1.05);
+}
+
+#tablaContainer, #resultadosContainer {
+    display: none;
+    margin-top: 20px;
+}
+
+/* Media queries para pantallas pequeñas */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    .container {
+        padding: 12px;
+    }
+    .controls {
+        flex-direction: column; /* inputs y botones en columna */
+        align-items: center;    /* centrados */
+    }
+    .input-icon, button {
+        width: 90%;        /* no ocupan todo el ancho */
+        max-width: 280px;  /* límite para que no se hagan enormes */
+    }
+    .input-icon input {
+        padding: 6px 6px 6px 30px; /* menos padding */
+        font-size: 14px;           /* texto más compacto */
+    }
+    button {
+        padding: 8px 16px; /* botones más pequeños */
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2> Buscar Dulce</h2>
+
+<div class="controls">
+    <div class="input-icon">
+        <i class='bx bx-search-alt-2'></i>
+        <input type="number" id="id" placeholder=" ID">
+    </div>
+    <div class="input-icon">
+        <i class='bx bxs-cookie'></i>
+        <input type="text" id="nombre" placeholder=" Nombre">
+    </div>
+    <button onclick="buscar()">Buscar</button>
+    <button onclick="verTabla()">Ver tabla</button>
+</div>
+
+<div id="tablaContainer">
+<h3>Tabla completa de dulces</h3>
+<table>
+<thead>
+<tr><th>ID</th><th>Nombre</th><th>Marca</th><th>Precio</th><th>Cantidad</th></tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+</div>
+
+<div id="resultadosContainer">
+<h3>Resultados de la búsqueda</h3>
+<table>
+<thead>
+<tr><th>ID</th><th>Nombre</th><th>Marca</th><th>Precio</th><th>Cantidad</th></tr>
+</thead>
+<tbody id="tablaResultados"></tbody>
+</table>
+</div>
+
+<a href="/menu">⬅ Regresar</a>
+</div>
+
+<script>
+function buscar() {
+    // Aquí iría tu lógica de búsqueda
+    document.getElementById("resultadosContainer").style.display = "block";
+}
+
+function verTabla() {
+    // Aquí iría tu lógica para mostrar la tabla completa
+    document.getElementById("tablaContainer").style.display = "block";
+}
+</script>
+
+
+<script>
+let todosDulces = [];
+
+function cargarDulces(callback) {
+    if(todosDulces.length > 0) {
+        callback(todosDulces);
+        return;
+    }
+    fetch("http://localhost:8080/dulces/registrodulces/listar")
+        .then(r => r.json())
+        .then(data => {
+            todosDulces = data;
+            callback(data);
+        })
+        .catch(err => alert("Error al cargar los datos: " + err));
+}
+
+function verTabla() {
+    cargarDulces(data => {
+        const tabla = document.getElementById("tabla");
+        tabla.innerHTML = "";
+        data.forEach(d => {
+            tabla.innerHTML += `
+            <tr onclick="llenarCampos(${d.idDulce}, '${d.nombreDulce}', '${d.marca}', ${d.precioUnitario}, ${d.cantidad})">
+                <td>${d.idDulce}</td>
+                <td>${d.nombreDulce}</td>
+                <td>${d.marca}</td>
+                <td>${d.precioUnitario.toFixed(2)}</td>
+                <td>${d.cantidad}</td>
+            </tr>`;
+        });
+        document.getElementById("tablaContainer").style.display = "block";
+    });
+}
+
+function llenarCampos(id, nombre, marca, precio, cantidad) {
+    document.getElementById("id").value = id;
+    document.getElementById("nombre").value = nombre;
+}
+
+function buscar() {
+    const nombreInput = document.getElementById("nombre").value.trim();
+    const idInput = document.getElementById("id").value.trim();
+
+    cargarDulces(data => {
+        let resultados = data;
+
+        if(idInput) {
+            resultados = resultados.filter(d => d.idDulce == idInput);
+            if(resultados.length > 0) {
+                document.getElementById("nombre").value = resultados[0].nombreDulce;
+            } else {
+                alert("❌ No se encontró dulce con ese ID");
+                document.getElementById("tablaResultados").innerHTML = "";
+                document.getElementById("resultadosContainer").style.display = "none";
+                return;
+            }
+        } else if(nombreInput) {
+            resultados = resultados.filter(d => d.nombreDulce.toLowerCase().includes(nombreInput.toLowerCase()));
+        } else {
+            alert("⚠️ Ingrese un nombre o ID para buscar");
+            return;
+        }
+
+        const tablaResultados = document.getElementById("tablaResultados");
+        tablaResultados.innerHTML = "";
+        resultados.forEach(d => {
+            tablaResultados.innerHTML += `
+            <tr>
+                <td>${d.idDulce}</td>
+                <td>${d.nombreDulce}</td>
+                <td>${d.marca}</td>
+                <td>${d.precioUnitario.toFixed(2)}</td>
+                <td>${d.cantidad}</td>
+            </tr>`;
+        });
+        document.getElementById("resultadosContainer").style.display = "block";
+    });
+}
+
+document.getElementById("id").addEventListener("input", function() {
+    const idValue = this.value.trim();
+    if(idValue && todosDulces.length > 0) {
+        const dulce = todosDulces.find(d => d.idDulce == idValue);
+        if(dulce) {
+            document.getElementById("nombre").value = dulce.nombreDulce;
+        } else {
+            document.getElementById("nombre").value = "";
+        }
+    } else {
+        document.getElementById("nombre").value = "";
+    }
+});
+</script>
+</body>
+</html>
